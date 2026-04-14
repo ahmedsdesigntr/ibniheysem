@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İbn-i Heysem · İnteraktif Bilim Sergisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4a857;
+            --gold-soft: #c5a059;
+            --gold-dim: rgba(212, 168, 87, 0.3);
+            --bg: #0a1628;
+            --bg-deep: #06101f;
+            --bg-card: rgba(20, 35, 60, 0.4);
+            --text: #f4e8d0;
+            --text-dim: rgba(244, 232, 208, 0.7);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            font-family: 'Lora', serif;
+            color: var(--text);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at top, #0d1b35 0%, var(--bg) 50%, var(--bg-deep) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Altın parçacık arka plan */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 15s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+        }
+
+        /* İslami geometrik desen */
+        .pattern-bg {
+            position: fixed;
+            inset: 0;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(circle at 20% 20%, var(--gold) 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, var(--gold) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Ana kapsayıcı */
+        .poster {
+            position: relative;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 60px 30px 80px;
+            z-index: 1;
+        }
+
+        /* Dış çerçeve */
+        .frame {
+            position: absolute;
+            top: 30px; left: 15px; right: 15px; bottom: 350px;
+            border: 1px solid var(--gold-dim);
+            border-radius: 16px;
+            pointer-events: none;
+        }
+        .frame::before, .frame::after {
+            content: '';
+            position: absolute;
+            width: 40px; height: 40px;
+            border: 1.5px solid var(--gold);
+        }
+        .frame::before { top: -1px; left: -1px; border-right: none; border-bottom: none; border-radius: 16px 0 0 0; }
+        .frame::after { bottom: -1px; right: -1px; border-left: none; border-top: none; border-radius: 0 0 16px 0; }
+
+        /* BAŞLIK */
+        .hero {
+            text-align: center;
+            padding: 40px 20px 30px;
+            position: relative;
+        }
+        .hero .dates {
+            display: inline-block;
+            padding: 5px 20px;
+            border: 1px solid var(--gold);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 11px;
+            letter-spacing: 4px;
+            font-family: 'Cinzel', serif;
+            margin-bottom: 24px;
+        }
+        .hero h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: clamp(32px, 6vw, 52px);
+            font-weight: 600;
+            margin: 0 0 10px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 40px rgba(212, 168, 87, 0.3);
+        }
+        .hero .divider {
+            width: 100px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 16px auto;
+        }
+        .hero .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 18px;
+            color: var(--text);
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        /* PORTRE */
+        .portrait-wrap {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 30px auto 20px;
+            cursor: pointer;
+            transition: transform 0.4s;
+        }
+        .portrait-wrap:hover { transform: scale(1.03); }
+        .portrait-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 168, 87, 0.25) 0%, transparent 70%);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.05); }
+        }
+        .portrait-wrap .orbit {
+            position: absolute;
+            inset: 0;
+            border: 1px dashed var(--gold-dim);
+            border-radius: 50%;
+            animation: rotate 40s linear infinite;
+        }
+        .portrait-wrap .orbit::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: 50%;
+            width: 8px; height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 12px var(--gold);
+        }
+        @keyframes rotate { to { transform: rotate(360deg); } }
+
+        /* Portre görseli — inline SVG */
+        .portrait-img {
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--gold);
+            background: #1a2540;
+            box-shadow: 0 0 40px rgba(212, 168, 87, 0.2), inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+        .portrait-img svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .portrait-badge {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold);
+            color: var(--bg);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            font-family: 'Cinzel', serif;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .portrait-badge::before {
+            content: '✦';
+            margin-right: 6px;
+        }
+
+        .hero-quote {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: var(--text-dim);
+            font-size: 15px;
+            margin: 30px 40px 10px;
+        }
+
+        /* ETİKETLER */
+        .tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0 40px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            padding: 5px 14px;
+            border: 0.5px solid var(--gold);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-family: 'Cinzel', serif;
+            background: rgba(212, 168, 87, 0.08);
+        }
+
+        /* BÖLÜMLER */
+        .section {
+            position: relative;
+            background: var(--bg-card);
+            border: 0.5px solid var(--gold-dim);
+            border-radius: 14px;
+            padding: 28px;
+            margin: 0 10px 24px;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section.highlight {
+            background: linear-gradient(135deg, rgba(212, 168, 87, 0.15), rgba(212, 168, 87, 0.05));
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 40px rgba(212, 168, 87, 0.12);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .section-num {
+            width: 36px; height: 36px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 13px;
+            font-family: 'Cinzel', serif;
+            flex-shrink: 0;
+        }
+        .section.highlight .section-num {
+            background: var(--gold);
+            color: var(--bg);
+        }
+        .section-line {
+            flex: 1;
+            height: 0.5px;
+            background: var(--gold-dim);
+        }
+        .section-label {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--gold);
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0 0 12px;
+            letter-spacing: 0.5px;
+        }
+        .section p {
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.75;
+            margin: 0 0 16px;
+        }
+        .section strong { color: var(--gold); font-weight: 600; }
+
+        /* Daha Fazla Bilgi butonu */
+        .expand-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: transparent;
+            border: 0.5px solid var(--gold);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 11px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 4px;
+        }
+        .expand-btn:hover {
+            background: var(--gold);
+            color: var(--bg);
+        }
+        .expand-btn.active {
+            background: var(--gold);
+            color: var(--bg);
+        }
+
+        /* Açılır bilgi paneli */
+        .detail-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+            opacity: 0;
+        }
+        .detail-panel.open {
+            max-height: 800px;
+            opacity: 1;
+        }
+        .detail-inner {
+            margin-top: 16px;
+            padding: 20px;
+            background: rgba(6, 16, 31, 0.6);
+            border: 0.5px solid var(--gold-dim);
+            border-radius: 10px;
+        }
+        .detail-inner h4 {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin: 0 0 10px;
+        }
+        .detail-inner p {
+            color: var(--text-dim);
+            font-size: 13px;
+            line-height: 1.75;
+            margin: 0 0 12px;
+        }
+        .detail-inner p:last-child { margin-bottom: 0; }
+        .detail-fact {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 0.5px solid var(--gold-dim);
+        }
+        .detail-fact:last-child { border-bottom: none; }
+        .detail-fact-icon {
+            color: var(--gold);
+            font-size: 16px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .detail-fact-text {
+            color: var(--text-dim);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+        .detail-fact-text strong { color: var(--gold); font-weight: 600; }
+
+        /* SVG Görseller */
+        .svg-visual {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        /* Slider kontrolü */
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0 4px;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 0.5px solid var(--gold-dim);
+        }
+        .slider-row label {
+            color: var(--gold);
+            font-size: 11px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+            min-width: 40px;
+        }
+        .slider-row input[type=range] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 3px;
+            background: var(--gold-dim);
+            border-radius: 2px;
+            outline: none;
+        }
+        .slider-row input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            background: var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(212, 168, 87, 0.6);
+        }
+        .slider-row input[type=range]::-moz-range-thumb {
+            width: 16px; height: 16px;
+            background: var(--gold);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+        .slider-value {
+            color: var(--text);
+            font-family: 'Cinzel', monospace;
+            font-size: 13px;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        /* Formül kartları */
+        .formula-card {
+            background: rgba(6, 16, 31, 0.7);
+            border: 0.5px solid var(--gold-dim);
+            border-radius: 8px;
+            padding: 18px;
+            margin: 14px 0;
+            text-align: center;
+        }
+        .formula-card .formula-label {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+            opacity: 0.8;
+        }
+        .formula-card .formula {
+            color: var(--gold);
+            font-size: 22px;
+            font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        .formula-card .formula .result { color: var(--text); font-style: normal; }
+
+        /* Bilimsel yöntem */
+        .method-flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .method-step {
+            flex: 1;
+            min-width: 100px;
+            background: rgba(6, 16, 31, 0.7);
+            border: 0.5px solid var(--gold);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .method-step:hover {
+            background: rgba(212, 168, 87, 0.1);
+            transform: translateY(-2px);
+        }
+        .method-step .num {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            font-family: 'Cinzel', serif;
+        }
+        .method-step .name {
+            color: var(--text);
+            font-size: 14px;
+            margin-top: 4px;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+        }
+        .method-arrow {
+            color: var(--gold);
+            font-size: 18px;
+        }
+
+        /* AI FAB BUTONU */
+        #ai-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 24px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), #b8883a);
+            border: none;
+            cursor: pointer;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(212, 168, 87, 0.45), 0 0 0 0 rgba(212, 168, 87, 0.3);
+            animation: fab-pulse 2.5s ease-in-out infinite;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        #ai-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 28px rgba(212, 168, 87, 0.6);
+        }
+        @keyframes fab-pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(212,168,87,0.45), 0 0 0 0 rgba(212,168,87,0.3); }
+            50% { box-shadow: 0 4px 20px rgba(212,168,87,0.45), 0 0 0 10px rgba(212,168,87,0); }
+        }
+        #ai-fab svg {
+            width: 26px;
+            height: 26px;
+            fill: var(--bg);
+        }
+        #ai-fab .fab-close {
+            display: none;
+            font-size: 22px;
+            color: var(--bg);
+            font-weight: 700;
+            line-height: 1;
+        }
+        #ai-fab.open .fab-icon { display: none; }
+        #ai-fab.open .fab-close { display: block; }
+        #ai-fab.open { animation: none; }
+
+        /* Tooltip */
+        #ai-fab::after {
+            content: 'İbn-i Heysem\'e Sor';
+            position: absolute;
+            right: 68px;
+            background: rgba(10, 22, 40, 0.95);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 0.5px solid var(--gold-dim);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        #ai-fab:hover::after { opacity: 1; }
+        #ai-fab.open::after { display: none; }
+
+        /* AI PANELİ - floating */
+        #ai-section {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 340px;
+            max-height: 420px;
+            background: linear-gradient(160deg, rgba(14, 28, 50, 0.97), rgba(6, 16, 31, 0.99));
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+            padding: 20px 20px 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212,168,87,0.1);
+            z-index: 199;
+            backdrop-filter: blur(16px);
+            /* başlangıçta kapalı */
+            opacity: 0;
+            transform: translateY(16px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        #ai-section.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+        .ai-title::before {
+            content: '✦';
+            font-size: 14px;
+        }
+        
+
+        #response-text {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.65;
+            color: var(--text);
+            padding-right: 6px;
+            max-height: 200px;
+            font-family: 'Lora', serif;
+        }
+        #response-text::-webkit-scrollbar { width: 6px; }
+        #response-text::-webkit-scrollbar-track { background: transparent; }
+        #response-text::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+        #response-text .speaker {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        input[type=text] {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 999px;
+            border: 0.5px solid var(--gold);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'Lora', serif;
+            outline: none;
+            transition: 0.3s;
+        }
+        input[type=text]:focus {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 2px rgba(212, 168, 87, 0.3);
+        }
+        input[type=text]::placeholder { color: rgba(244, 232, 208, 0.4); }
+
+        #sendBtn {
+            padding: 12px 28px;
+            border-radius: 999px;
+            border: none;
+            background: var(--gold);
+            color: var(--bg);
+            font-weight: 600;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        #sendBtn:hover:not(:disabled) {
+            background: #e8ba67;
+            transform: scale(1.03);
+        }
+        #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .typing {
+            font-style: italic;
+            color: var(--gold);
+            opacity: 0.8;
+        }
+        .typing::after {
+            content: '...';
+            animation: dots 1.4s infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Mobil */
+        @media (max-width: 600px) {
+            .poster { padding: 30px 15px 80px; }
+            .portrait-wrap { width: 240px; height: 240px; }
+            .section { padding: 20px; margin: 0 0 18px; }
+            .hero h1 { font-size: 32px; letter-spacing: 2px; }
+            #ai-section { width: calc(100vw - 32px); right: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pattern-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="poster">
+        <div class="frame"></div>
+
+        <!-- BAŞLIK -->
+        <div class="hero">
+            <div class="dates">◆ 965 — 1040 ◆</div>
+            <h1>İBN-İ HEYSEM</h1>
+            <div class="divider"></div>
+            <p class="subtitle">Işığın Kâşifi · İntegralin Öncüsü</p>
+        </div>
+
+        <!-- PORTRE (Tıklayınca biyografi) -->
+        <div class="portrait-wrap" onclick="showBio()" title="Hayatını öğrenmek için tıkla">
+            <div class="orbit"></div>
+            <div class="portrait-img">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="p-bg" cx="50%" cy="40%" r="70%">
+                            <stop offset="0%" stop-color="#1e3a5f"/>
+                            <stop offset="60%" stop-color="#0d1b35"/>
+                            <stop offset="100%" stop-color="#0a1628"/>
+                        </radialGradient>
+                        <radialGradient id="p-face" cx="45%" cy="40%" r="60%">
+                            <stop offset="0%" stop-color="#d4a87a"/>
+                            <stop offset="70%" stop-color="#a67852"/>
+                            <stop offset="100%" stop-color="#6b4a2e"/>
+                        </radialGradient>
+                        <radialGradient id="p-turban" cx="50%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#e8dcc0"/>
+                            <stop offset="60%" stop-color="#c5b896"/>
+                            <stop offset="100%" stop-color="#8a7a5c"/>
+                        </radialGradient>
+                        <linearGradient id="p-robe" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2d4a6f"/>
+                            <stop offset="100%" stop-color="#1a2540"/>
+                        </linearGradient>
+                        <linearGradient id="p-collar" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#d4a857"/>
+                            <stop offset="100%" stop-color="#8a6a2e"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="400" fill="url(#p-bg)"/>
+                    <g opacity="0.08" stroke="#d4a857" stroke-width="0.5" fill="none">
+                        <circle cx="200" cy="200" r="180"/>
+                        <circle cx="200" cy="200" r="150"/>
+                        <circle cx="200" cy="200" r="120"/>
+                        <polygon points="200,50 330,130 280,280 120,280 70,130"/>
+                        <polygon points="200,60 320,200 260,320 140,320 80,200"/>
+                    </g>
+                    <g opacity="0.35" stroke="#d4a857" stroke-width="1">
+                        <line x1="380" y1="80" x2="230" y2="170"/>
+                        <line x1="390" y1="140" x2="240" y2="185"/>
+                        <line x1="395" y1="200" x2="245" y2="200"/>
+                        <line x1="390" y1="260" x2="240" y2="215"/>
+                        <line x1="380" y1="320" x2="230" y2="230"/>
+                    </g>
+                    <path d="M 80 400 L 90 290 Q 130 250 200 245 Q 270 250 310 290 L 320 400 Z" fill="url(#p-robe)" stroke="#d4a857" stroke-width="1.5"/>
+                    <path d="M 140 295 Q 200 275 260 295 L 258 310 Q 200 290 142 310 Z" fill="url(#p-collar)" opacity="0.9"/>
+                    <path d="M 150 315 Q 200 300 250 315" stroke="#d4a857" stroke-width="0.8" fill="none" opacity="0.7"/>
+                    <path d="M 175 260 Q 200 275 225 260 L 230 310 Q 200 330 170 310 Z" fill="#2d4a3a" stroke="#d4a857" stroke-width="1"/>
+                    <line x1="200" y1="265" x2="200" y2="320" stroke="#d4a857" stroke-width="0.8" opacity="0.6"/>
+                    <path d="M 180 235 Q 200 245 220 235 L 225 270 Q 200 280 175 270 Z" fill="url(#p-face)" stroke="#6b4a2e" stroke-width="0.8"/>
+                    <ellipse cx="200" cy="180" rx="55" ry="68" fill="url(#p-face)" stroke="#6b4a2e" stroke-width="1"/>
+                    <ellipse cx="165" cy="195" rx="12" ry="18" fill="#8a5c38" opacity="0.3"/>
+                    <ellipse cx="235" cy="195" rx="12" ry="18" fill="#8a5c38" opacity="0.3"/>
+                    <path d="M 130 140 Q 130 95 200 85 Q 270 95 270 140 Q 275 155 265 165 Q 200 150 135 165 Q 125 155 130 140 Z" fill="url(#p-turban)" stroke="#8a7a5c" stroke-width="1.2"/>
+                    <path d="M 135 150 Q 200 135 265 150" stroke="#8a7a5c" stroke-width="1" fill="none" opacity="0.8"/>
+                    <path d="M 140 130 Q 200 115 260 130" stroke="#8a7a5c" stroke-width="1" fill="none" opacity="0.8"/>
+                    <path d="M 145 110 Q 200 100 255 110" stroke="#8a7a5c" stroke-width="1" fill="none" opacity="0.6"/>
+                    <ellipse cx="200" cy="92" rx="60" ry="12" fill="#e8dcc0" stroke="#8a7a5c" stroke-width="0.8"/>
+                    <path d="M 260 140 Q 285 145 280 165 Q 275 175 265 170 Q 268 155 260 145 Z" fill="url(#p-turban)" stroke="#8a7a5c" stroke-width="1"/>
+                    <path d="M 165 168 Q 178 162 188 167" stroke="#2c1810" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 212 167 Q 222 162 235 168" stroke="#2c1810" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="177" cy="180" rx="7" ry="4" fill="#f4e8d0"/>
+                    <circle cx="178" cy="180" r="3.5" fill="#3d2817"/>
+                    <circle cx="178" cy="180" r="2" fill="#1a0f08"/>
+                    <circle cx="179" cy="179" r="0.8" fill="#f4e8d0"/>
+                    <ellipse cx="223" cy="180" rx="7" ry="4" fill="#f4e8d0"/>
+                    <circle cx="222" cy="180" r="3.5" fill="#3d2817"/>
+                    <circle cx="222" cy="180" r="2" fill="#1a0f08"/>
+                    <circle cx="223" cy="179" r="0.8" fill="#f4e8d0"/>
+                    <path d="M 200 180 Q 195 200 192 212 Q 195 218 200 218 Q 205 218 208 212 Q 205 200 200 180" fill="#8a5c38" opacity="0.4"/>
+                    <path d="M 194 214 Q 200 218 206 214" stroke="#6b4a2e" stroke-width="0.8" fill="none"/>
+                    <path d="M 180 225 Q 190 222 200 224 Q 210 222 220 225 Q 218 230 210 229 Q 200 227 190 229 Q 182 230 180 225 Z" fill="#2c1810"/>
+                    <path d="M 188 235 Q 200 238 212 235" stroke="#5a2817" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                    <path d="M 170 215 Q 160 245 170 280 Q 185 295 200 295 Q 215 295 230 280 Q 240 245 230 215 Q 225 230 220 240 Q 210 248 200 248 Q 190 248 180 240 Q 175 230 170 215 Z" fill="#2c1810" stroke="#1a0f08" stroke-width="0.8"/>
+                    <path d="M 180 250 Q 185 270 190 285" stroke="#1a0f08" stroke-width="0.5" fill="none" opacity="0.6"/>
+                    <path d="M 200 250 Q 200 272 200 290" stroke="#1a0f08" stroke-width="0.5" fill="none" opacity="0.6"/>
+                    <path d="M 220 250 Q 215 270 210 285" stroke="#1a0f08" stroke-width="0.5" fill="none" opacity="0.6"/>
+                    <ellipse cx="147" cy="185" rx="5" ry="9" fill="url(#p-face)" stroke="#6b4a2e" stroke-width="0.6"/>
+                    <ellipse cx="253" cy="185" rx="5" ry="9" fill="url(#p-face)" stroke="#6b4a2e" stroke-width="0.6"/>
+                    <ellipse cx="200" cy="155" rx="25" ry="8" fill="#e8c89a" opacity="0.2"/>
+                    <g opacity="0.5" stroke="#d4a857" stroke-width="0.8" stroke-dasharray="3,2">
+                        <line x1="380" y1="100" x2="225" y2="178"/>
+                        <line x1="385" y1="160" x2="228" y2="182"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="portrait-badge">HAYATIM</div>
+        </div>
+        <p class="hero-quote">"Hakikati arayan, okuduğu her şeye inanmaz; aksine dikkatle sorgular."</p>
+
+        <!-- BIO PANELİ -->
+        <div id="bio-panel" class="detail-panel" style="margin: 0 10px 20px; max-height:0; opacity:0;">
+            <div class="detail-inner">
+                <h4>✦ HAYATI VE KİŞİLİĞİ ✦</h4>
+                <div class="detail-fact">
+                    <div class="detail-fact-icon">📍</div>
+                    <div class="detail-fact-text"><strong>Doğum:</strong> 965, Basra (bugünkü Irak). Tam adı: Ebu Ali el-Hasan İbnü'l-Heysem el-Basrî.</div>
+                </div>
+                <div class="detail-fact">
+                    <div class="detail-fact-icon">⚗️</div>
+                    <div class="detail-fact-text"><strong>Kahire Macerası:</strong> Fatımi halifesi el-Hakim tarafından Nil'i kontrol etmesi için Kahire'ye davet edildi. Bunu başaramayacağını anlayınca cezadan kurtulmak için delilik numarası yaptı; yıllarca ev hapsinde kaldı.</div>
+                </div>
+                <div class="detail-fact">
+                    <div class="detail-fact-icon">📖</div>
+                    <div class="detail-fact-text"><strong>Eseri:</strong> "Kitâbu'l-Menâzır" (Optik Kitabı) — 7 cilt. Latince'ye "De Aspectibus" adıyla çevrildi ve Avrupa'da asırlarca ders kitabı olarak okundu.</div>
+                </div>
+                <div class="detail-fact">
+                    <div class="detail-fact-icon">💀</div>
+                    <div class="detail-fact-text"><strong>Vefatı:</strong> 1040, Kahire. Geride 200'den fazla eser bıraktı; matematik, optik, astronomi, fizik ve felsefe alanlarında.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags">
+            <span class="tag">OPTİK</span>
+            <span class="tag">CALCULUS</span>
+            <span class="tag">BİLİMSEL YÖNTEM</span>
+        </div>
+
+        <!-- BÖLÜM 1: OPTİK -->
+        <div class="section" data-reveal>
+            <div class="section-header">
+                <div class="section-num">01</div>
+                <div class="section-line"></div>
+                <span class="section-label">OPTİK</span>
+            </div>
+            <h2>Işığın ve Görmenin Sırrı</h2>
+            <p id="text-optik">Antik Yunan'dan beri kabul edilen "göz ışık yayar" teorisini çürüttü. <strong>Işığın nesnelerden yansıyarak göze ulaştığını</strong> kanıtladı. Bu buluş, modern optiğin ve deneysel bilimin temel taşıdır. Onun yaklaşımı, gözlemi matematik ile birleştirerek Batı biliminin yüzyıllar sonra benimseyeceği yöntemin ilk örneğiydi.</p>
+            <svg class="svg-visual" viewBox="0 0 440 130" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="65" r="22" fill="none" stroke="#d4a857" stroke-width="1.5"/>
+                <circle cx="60" cy="65" r="10" fill="#d4a857" opacity="0.4"/>
+                <circle cx="60" cy="65" r="4" fill="#d4a857"/>
+                <text x="60" y="110" text-anchor="middle" fill="#f4e8d0" font-size="10" font-style="italic">GÖZ</text>
+                <g stroke="#d4a857" stroke-width="1" opacity="0.8">
+                    <line x1="90" y1="60" x2="340" y2="45" stroke-dasharray="4,3"/>
+                    <line x1="90" y1="65" x2="340" y2="65" stroke-dasharray="4,3"/>
+                    <line x1="90" y1="70" x2="340" y2="85" stroke-dasharray="4,3"/>
+                    <polygon points="93,58 100,60 93,63" fill="#d4a857"/>
+                    <polygon points="93,63 100,65 93,68" fill="#d4a857"/>
+                    <polygon points="93,68 100,70 93,73" fill="#d4a857"/>
+                </g>
+                <circle cx="380" cy="65" r="28" fill="#d4a857" opacity="0.15"/>
+                <circle cx="380" cy="65" r="20" fill="none" stroke="#d4a857" stroke-width="1.5"/>
+                <g stroke="#f4e8d0" stroke-width="0.8" opacity="0.9">
+                    <line x1="380" y1="30" x2="380" y2="20"/><line x1="380" y1="110" x2="380" y2="100"/>
+                    <line x1="415" y1="65" x2="425" y2="65"/><line x1="335" y1="65" x2="345" y2="65"/>
+                    <line x1="405" y1="40" x2="412" y2="33"/><line x1="355" y1="90" x2="348" y2="97"/>
+                    <line x1="405" y1="90" x2="412" y2="97"/><line x1="355" y1="40" x2="348" y2="33"/>
+                </g>
+                <text x="380" y="115" text-anchor="middle" fill="#f4e8d0" font-size="10" font-style="italic">IŞIK KAYNAĞI</text>
+            </svg>
+            <button class="expand-btn" onclick="toggleDetail('optik-detail', this)">✦ DAHA FAZLA BİLGİ</button>
+            <div id="optik-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ OPTİK · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">👁️</div>
+                        <div class="detail-fact-text"><strong>Yunan teorisine karşı:</strong> Pisagor, Öklid ve Platon "extramission" teorisini savunuyordu — gözden ışın çıkar, nesnelere çarpar, böylece görürüz. Heysem bunu 1000 yıllık bir yanılgı olarak çürüttü.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🔬</div>
+                        <div class="detail-fact-text"><strong>Deneysel kanıt:</strong> Karanlık bir odada yalnızca ışık kaynağı kapanınca görüntünün yok olduğunu gözlemledi. Gözden ışın çıksaydı karanlıkta da görmek mümkün olurdu.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📐</div>
+                        <div class="detail-fact-text"><strong>Matematik ve optik birleşimi:</strong> Işığın geometrik yolunu, yansıma ve kırılma açılarını formüllerle hesapladı. Hem teorik hem de deneysel optiğin kurucusudur.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🌍</div>
+                        <div class="detail-fact-text"><strong>Mirası:</strong> Gözlük (1280), teleskop (1608), mikroskop (1590) ve modern fotoğrafçılık — hepsi Heysem'in attığı temeller üzerine inşa edilmiştir.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 2: CAMERA OBSCURA -->
+        <div class="section" data-reveal>
+            <div class="section-header">
+                <div class="section-num">02</div>
+                <div class="section-line"></div>
+                <span class="section-label">DENEY</span>
+            </div>
+            <h2>Karanlık Oda · Camera Obscura</h2>
+            <p id="text-camera">İğne deliği deneyi ile ışığın <strong>düz çizgiler halinde ilerlediğini</strong> ispatladı. Karanlık odanın küçük deliğinden geçen ışık, karşı duvara dış dünyanın tersine çevrilmiş görüntüsünü düşürüyordu. Bu deney, modern fotoğraf makinesinin ve kameranın atasıdır; geometri ile fiziğin buluştuğu ilk büyük deneysel andır.</p>
+            <svg class="svg-visual" viewBox="0 0 440 150" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(30, 35)">
+                    <circle cx="20" cy="45" r="16" fill="#d4a857" opacity="0.9"/>
+                    <g stroke="#d4a857" stroke-width="0.6" opacity="0.8">
+                        <line x1="20" y1="12" x2="20" y2="2"/><line x1="20" y1="78" x2="20" y2="88"/>
+                        <line x1="-12" y1="45" x2="-2" y2="45"/><line x1="42" y1="45" x2="52" y2="45"/>
+                    </g>
+                    <path d="M 8 28 L 8 8 L 14 4 L 14 26 Z" fill="#2d4a1a" stroke="#d4a857" stroke-width="0.6"/>
+                    <rect x="6" y="26" width="10" height="4" fill="#5a3a1a"/>
+                </g>
+                <rect x="180" y="25" width="4" height="105" fill="#d4a857"/>
+                <circle cx="182" cy="77" r="2.5" fill="#0a1628"/>
+                <g stroke="#d4a857" stroke-width="0.9" opacity="0.7">
+                    <line x1="68" y1="60" x2="182" y2="77"/>
+                    <line x1="68" y1="95" x2="182" y2="77"/>
+                    <line x1="182" y1="77" x2="390" y2="120"/>
+                    <line x1="182" y1="77" x2="390" y2="35"/>
+                </g>
+                <g transform="translate(370, 35) scale(1, -1) translate(0, -85)">
+                    <circle cx="20" cy="45" r="16" fill="#d4a857" opacity="0.5"/>
+                    <path d="M 8 28 L 8 8 L 14 4 L 14 26 Z" fill="#2d4a1a" opacity="0.5"/>
+                </g>
+                <rect x="340" y="20" width="100" height="115" fill="none" stroke="#d4a857" stroke-width="0.5" stroke-dasharray="3,3"/>
+                <text x="390" y="145" text-anchor="middle" fill="#f4e8d0" font-size="9" font-style="italic">ters görüntü</text>
+            </svg>
+            <button class="expand-btn" onclick="toggleDetail('camera-detail', this)">✦ DAHA FAZLA BİLGİ</button>
+            <div id="camera-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ CAMERA OBSCURA · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🏠</div>
+                        <div class="detail-fact-text"><strong>Deneyin Düzeneği:</strong> Karanlık bir odanın duvarına iğne büyüklüğünde bir delik açtı. Dışarıdaki ışıklı sahne, delikten geçerek karşı duvara ters çevrilmiş şekilde düşüyordu.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📷</div>
+                        <div class="detail-fact-text"><strong>Modern teknolojiye köprü:</strong> Bu prensip; 19. yy'daki fotoğraf makinelerine, film kameralarına ve bugünkü dijital sensörlere kadar doğrudan aktarılmıştır.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🎨</div>
+                        <div class="detail-fact-text"><strong>Sanat tarihine etkisi:</strong> Rönesans dönemi ressamları (Vermeer, da Vinci gibi) perspektif hesaplamak için camera obscura kullandı. Heysem'in deneyi sanatı da dönüştürdü.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">⚡</div>
+                        <div class="detail-fact-text"><strong>Işığın hızı ipucu:</strong> Işığın düz çizgiler halinde yayıldığının matematiksel kanıtı da bu deneyle geldi. Bu, ilerleyen yüzyıllarda ışık hızı hesaplamalarının zeminini hazırladı.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 3: KIRILMA VE YANSIMA -->
+        <div class="section" data-reveal>
+            <div class="section-header">
+                <div class="section-num">03</div>
+                <div class="section-line"></div>
+                <span class="section-label">İNTERAKTİF</span>
+            </div>
+            <h2>Kırılma ve Yansıma Yasaları</h2>
+            <p id="text-kirilma">Snell yasasından <strong>600 yıl önce</strong>, ışığın farklı ortamlarda nasıl büküldüğünü sistematik olarak inceledi. Hava–su, hava–cam geçişlerinde açıları ölçtü, matematiksel ilişkileri tablolarla kaydetti. Aşağıdaki slider ile geliş açısını değiştir; kırılan ışının Snell yasasına göre nasıl büküldüğünü göreceksin.</p>
+            <svg class="svg-visual" viewBox="0 0 440 160" xmlns="http://www.w3.org/2000/svg">
+                <line x1="0" y1="80" x2="440" y2="80" stroke="#d4a857" stroke-width="1"/>
+                <rect x="0" y="80" width="440" height="80" fill="#d4a857" opacity="0.08"/>
+                <line x1="220" y1="15" x2="220" y2="145" stroke="#d4a857" stroke-width="0.3" stroke-dasharray="3,3"/>
+                <line id="incident-ray" x1="120" y1="25" x2="220" y2="80" stroke="#d4a857" stroke-width="2.5"/>
+                <line id="refracted-ray" x1="220" y1="80" x2="285" y2="145" stroke="#d4a857" stroke-width="2.5"/>
+                <circle cx="220" cy="80" r="3" fill="#d4a857"/>
+                <text x="50" y="70" fill="#f4e8d0" font-size="11" font-style="italic">hava (n=1.00)</text>
+                <text x="50" y="110" fill="#f4e8d0" font-size="11" font-style="italic">su (n=1.33)</text>
+                <text id="theta1-label" x="195" y="55" fill="#d4a857" font-size="11" font-style="italic">θ₁ = 45°</text>
+                <text id="theta2-label" x="225" y="120" fill="#d4a857" font-size="11" font-style="italic">θ₂ = 32°</text>
+            </svg>
+            <div class="slider-row">
+                <label>θ₁</label>
+                <input type="range" id="angle-slider" min="0" max="80" value="45" step="1">
+                <span class="slider-value" id="angle-value">45°</span>
+            </div>
+            <button class="expand-btn" onclick="toggleDetail('kirilma-detail', this)">✦ DAHA FAZLA BİLGİ</button>
+            <div id="kirilma-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ KIRILMA YASALARI · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📊</div>
+                        <div class="detail-fact-text"><strong>Deneysel tablolar:</strong> Hava-su, hava-cam ve hava-kristal geçişlerinde farklı açılar için kırılma değerlerini ölçtü ve tablolar halinde kaydetti. Tarihte ilk sistematik optik veritabanıdır.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">⏳</div>
+                        <div class="detail-fact-text"><strong>Snell'den 600 yıl önce:</strong> Willebrord Snell 1621'de sin(θ₁)/sin(θ₂) = n₂/n₁ formülünü yayımladı. Ama Heysem, bu matematiksel ifadeye yaklaşan verileri 1000'li yıllarda zaten toplamıştı.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🔭</div>
+                        <div class="detail-fact-text"><strong>Mercek teorisi:</strong> Kırılma yasalarını küresel yüzeylere uyguladı ve merceğin ışığı nasıl bükeceğini hesapladı. Bu çalışma Kepler'in teleskop tasarımına doğrudan ilham verdi.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🌈</div>
+                        <div class="detail-fact-text"><strong>Tam iç yansıma:</strong> Işığın bir ortamdan diğerine belirli açıların altında geçemediği "total internal reflection" olgusunu ilk tanımlayan kişilerden biridir. Bugünkü fiber optik kabloların temelidir.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 4: CALCULUS 2 KÖPRÜSÜ -->
+        <div class="section highlight" data-reveal>
+            <div class="section-header">
+                <div class="section-num">04</div>
+                <div class="section-line"></div>
+                <span class="section-label">★ CALCULUS 2 ★</span>
+            </div>
+            <h2>İntegralin Gizli Öncüsü</h2>
+            <p id="text-calculus">Newton ve Leibniz'den <strong>600 yıl önce</strong>, paraboloid hacmini hesaplamak için bugünkü integral mantığının ilk örneklerinden birini kullandı. Hacmi sonsuz ince dilimlere böldü, her dilimi küçük bir silindirle yaklaştırdı ve topladı. Bu, Riemann toplamının ta kendisiydi! 4. kuvvetlerin toplamı formülünü de kendisi türetmiştir.</p>
+
+            <div class="formula-card">
+                <div class="formula-label">4. KUVVETLERİN TOPLAMI</div>
+                <div class="formula">∑<sub>k=1</sub><sup>n</sup> k⁴ = n⁵⁄5 + n⁴⁄2 + n³⁄3 − n⁄30</div>
+            </div>
+
+            <svg class="svg-visual" id="riemann-svg" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+                <line x1="40" y1="150" x2="380" y2="150" stroke="#d4a857" stroke-width="1"/>
+                <line x1="40" y1="150" x2="40" y2="20" stroke="#d4a857" stroke-width="1"/>
+                <path d="M 40 150 Q 210 15 380 150" fill="none" stroke="#f4e8d0" stroke-width="2"/>
+                <g id="riemann-rects" fill="#d4a857" opacity="0.35" stroke="#d4a857" stroke-width="0.5"></g>
+                <text x="210" y="172" text-anchor="middle" fill="#f4e8d0" font-size="11" font-style="italic">Riemann toplamı → paraboloid hacmi</text>
+                <text x="20" y="28" fill="#d4a857" font-size="11" font-style="italic">y</text>
+                <text x="385" y="168" fill="#d4a857" font-size="11" font-style="italic">x</text>
+                <text id="riemann-sum" x="210" y="40" text-anchor="middle" fill="#d4a857" font-size="13" font-style="italic">S₁₆ ≈ 1.234</text>
+            </svg>
+
+            <div class="slider-row">
+                <label>n =</label>
+                <input type="range" id="n-slider" min="2" max="64" value="16" step="1">
+                <span class="slider-value" id="n-value">16</span>
+            </div>
+
+            <div class="formula-card">
+                <div class="formula-label">PARABOLOİD HACMİ</div>
+                <div class="formula">V = ∫₀ʰ π r² dy = <span class="result">½ πr²h</span></div>
+            </div>
+
+            <button class="expand-btn" onclick="toggleDetail('calculus-detail', this)">✦ DAHA FAZLA BİLGİ</button>
+            <div id="calculus-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ İNTEGRAL · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🧮</div>
+                        <div class="detail-fact-text"><strong>4. Kuvvet Formülü:</strong> ∑k⁴ = n⁵/5 + n⁴/2 + n³/3 − n/30 formülünü türetmek için önce 1., 2. ve 3. kuvvet toplamlarını ispatladı — bu, matematiksel tümevarımın erken bir örneğidir.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🔄</div>
+                        <div class="detail-fact-text"><strong>Riemann ile farkı nedir?</strong> Riemann (1854) süreci formalize etti ve "herhangi bir sürekli fonksiyon" için genelleştirdi. Heysem yalnızca parabolik hacimler için aynı fikri uygulamıştı — 850 yıl önce.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📐</div>
+                        <div class="detail-fact-text"><strong>Arşimet bağlantısı:</strong> Arşimet (M.Ö. 250) benzer "exhaustion" yöntemini çember alanı için kullanmıştı. Heysem bu fikri üç boyuta ve daha karmaşık şekillere taşıdı.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🌀</div>
+                        <div class="detail-fact-text"><strong>Paraboloid nedir?</strong> y = x² eğrisini bir eksen etrafında döndürdüğünüzde oluşan kase şeklindeki 3B yüzeydir. Modern antenler, teleskop aynalar ve uydu çanakları bu forma sahiptir.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 5: BİLİMSEL YÖNTEM -->
+        <div class="section" data-reveal>
+            <div class="section-header">
+                <div class="section-num">05</div>
+                <div class="section-line"></div>
+                <span class="section-label">METOD</span>
+            </div>
+            <h2>Bilimsel Yöntemin Kurucusu</h2>
+            <p id="text-yontem">Gözlem, deney ve matematiksel doğrulamayı birleştirerek bilimsel yöntemin temelini attı. "Kitâbu'l-Menâzır" (Optik Kitabı) adlı eseri, tarihte <strong>deneyle test edilmeyen hiçbir iddianın kabul edilmemesi gerektiğini</strong> savunan ilk büyük eserdir. Roger Bacon ve Galileo'dan asırlar önce...</p>
+            <div class="method-flow">
+                <div class="method-step"><div class="num">01</div><div class="name">Gözlem</div></div>
+                <span class="method-arrow">→</span>
+                <div class="method-step"><div class="num">02</div><div class="name">Deney</div></div>
+                <span class="method-arrow">→</span>
+                <div class="method-step"><div class="num">03</div><div class="name">Matematik</div></div>
+            </div>
+            <button class="expand-btn" onclick="toggleDetail('yontem-detail', this)" style="margin-top: 18px;">✦ DAHA FAZLA BİLGİ</button>
+            <div id="yontem-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ BİLİMSEL YÖNTEM · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📜</div>
+                        <div class="detail-fact-text"><strong>Kitâbu'l-Menâzır:</strong> 7 ciltlik bu eser; modern anlamda hipotez-deney-doğrulama döngüsünü ilk kez sistematik olarak kullanan bilim eseridir. Latince'ye çevrilerek Avrupa'ya yayıldı.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🧪</div>
+                        <div class="detail-fact-text"><strong>Şüphecilik ilkesi:</strong> "Doğruyu öğrenmek isteyen kendisini eleştirmelidir" diyordu. Otorite ne demiş olursa olsun, deneysel kanıt olmadan hiçbir iddia kabul edilmemeli.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🔗</div>
+                        <div class="detail-fact-text"><strong>Etkisi:</strong> Roger Bacon (1267), Francis Bacon (1620) ve Galileo (1638) bilimsel yöntemi Heysem'den aldıkları ilhamla geliştirdi. Galileo'nun "deneyle doğrula" prensibi aynıdır.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🕵️</div>
+                        <div class="detail-fact-text"><strong>Psikoloji ve algı:</strong> Görsel yanılsamaları, göz ve beynin nasıl birlikte çalıştığını inceledi. Görme psikolojisinin de öncüsüdür; o dönemden 700 yıl ilerideydi.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 6: MİRAS -->
+        <div class="section" data-reveal>
+            <div class="section-header">
+                <div class="section-num">06</div>
+                <div class="section-line"></div>
+                <span class="section-label">MİRAS</span>
+            </div>
+            <h2>Batı Bilimine Etkisi</h2>
+            <p id="text-miras">Eseri Latince'ye "De Aspectibus" adıyla çevrildi. <strong>Roger Bacon, Kepler ve Newton</strong> gibi isimleri doğrudan etkiledi. Kepler'in optik çalışmaları, Newton'un "Opticks" kitabı; hepsi İbn-i Heysem'in yedi yüzyıl önce attığı tohumların meyveleridir.</p>
+            <svg class="svg-visual" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+                <line x1="30" y1="55" x2="370" y2="55" stroke="#d4a857" stroke-width="1" stroke-dasharray="3,3"/>
+                <circle cx="40" cy="55" r="7" fill="#d4a857"/>
+                <text x="40" y="32" text-anchor="middle" fill="#f4e8d0" font-size="11" font-weight="500">Heysem</text>
+                <text x="40" y="80" text-anchor="middle" fill="#d4a857" font-size="9">1020</text>
+                <circle cx="140" cy="55" r="5" fill="none" stroke="#d4a857" stroke-width="1.5"/>
+                <text x="140" y="32" text-anchor="middle" fill="#f4e8d0" font-size="11">R. Bacon</text>
+                <text x="140" y="80" text-anchor="middle" fill="#d4a857" font-size="9">1267</text>
+                <circle cx="240" cy="55" r="5" fill="none" stroke="#d4a857" stroke-width="1.5"/>
+                <text x="240" y="32" text-anchor="middle" fill="#f4e8d0" font-size="11">Kepler</text>
+                <text x="240" y="80" text-anchor="middle" fill="#d4a857" font-size="9">1604</text>
+                <circle cx="340" cy="55" r="5" fill="none" stroke="#d4a857" stroke-width="1.5"/>
+                <text x="340" y="32" text-anchor="middle" fill="#f4e8d0" font-size="11">Newton</text>
+                <text x="340" y="80" text-anchor="middle" fill="#d4a857" font-size="9">1687</text>
+            </svg>
+            <button class="expand-btn" onclick="toggleDetail('miras-detail', this)">✦ DAHA FAZLA BİLGİ</button>
+            <div id="miras-detail" class="detail-panel">
+                <div class="detail-inner">
+                    <h4>✦ BATIYA ETKİSİ · DERİN ANALİZ ✦</h4>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">📚</div>
+                        <div class="detail-fact-text"><strong>Roger Bacon (1267):</strong> Oxford'da Heysem'in eserini okuyarak optik çalışmaları yaptı ve deneysel bilimin önemini Batı'ya taşıdı. "Deneysel bilim" terimini ilk kullanan kişidir.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🔭</div>
+                        <div class="detail-fact-text"><strong>Johannes Kepler (1604):</strong> "Ad Vitellionem Paralipomena" adlı optik kitabını doğrudan Heysem'in çalışmalarına dayandırdı. Gözün retinaya görüntü oluşturduğunu bu temelde keşfetti.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">⚛️</div>
+                        <div class="detail-fact-text"><strong>Isaac Newton (1704):</strong> "Opticks" kitabında ışığın parçacık doğasını tartışırken Heysem'in kırılma ve yansıma verilerini temel aldı. Gravitasyon kadar optik de Newton'u ünlü etti.</div>
+                    </div>
+                    <div class="detail-fact">
+                        <div class="detail-fact-icon">🌐</div>
+                        <div class="detail-fact-text"><strong>Bugün:</strong> UNESCO 2015'i "Işık ve Işığa Dayalı Teknolojiler Uluslararası Yılı" ilan etti ve Heysem'i "modern optiğin babası" olarak andı. Irak paralarında yüzü basılıdır.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AI FAB BUTONU -->
+    <button id="ai-fab" onclick="toggleAI()" aria-label="Yapay Zeka Chat">
+        <svg class="fab-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l4.93-1.37A9.94 9.94 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        <span class="fab-close">✕</span>
+    </button>
+
+    <!-- AI PANELİ -->
+    <div id="ai-section">
+        <div class="ai-header">
+            <div class="ai-title">İBN-İ HEYSEM'E SUAL EYLE</div>
+        </div>
+        <div id="response-text">
+            <span class="speaker">İBN-İ HEYSEM</span>
+            Selam olsun hakikat yolcusu. Her bölümün altındaki "Daha Fazla Bilgi" düğmesiyle detaylı analize ulaşabilir, portreme tıklayarak hayatımı öğrenebilir ya da buradan bana doğrudan sual eyleyebilirsiniz.
+        </div>
+        <div class="input-box">
+            <input type="text" id="userInput" placeholder="Üstad'a sual eyleyiniz..." onkeypress="if(event.key==='Enter') manualSend()">
+            <button id="sendBtn" onclick="manualSend()">SOR</button>
+        </div>
+    </div>
+
+    <script>
+    // ============================================
+    // METİN VERİTABANI - her bölümün "konuşma" metni
+    // ============================================
+    const sectionTexts = {
+        bio: `Ben Ebu Ali el-Hasan İbnü'l-Heysem. Hicri 354, miladi 965 yılında Basra şehrinde dünyaya geldim. Kahire'ye davet edildiğimde, Fatımi halifesi Nil nehrinin taşkınlarını kontrol etmemi istedi. Bunun mümkün olmadığını anlayınca hayatımı kurtarmak için delilik numarası yaptım ve yıllarca ev hapsinde kaldım. İşte o yıllarda en büyük eserim olan Kitâbu'l-Menâzır'ı yazdım. Işığın sırrını çözdüm, görmenin gerçek doğasını keşfettim. 1040 yılında Kahire'de vefat ettim ama fikirlerim yüzyıllar sonra Batı'yı aydınlattı.`,
+        
+        optik: `Benden önce Yunanlılar, gözün ışık yaydığını ve bu ışınların nesnelere çarparak onları gördüğümüzü sanıyorlardı. Ben bu yanlışı düzelttim. Karanlıkta göremediğimizi, güneş veya lamba olmadan hiçbir şeyin görünmediğini gözlemledim. Işık nesnelerden gelir, göze girer ve böylece görürüz. Bu basit hakikati deneylerle ispat ettim ve modern optiğin temelini attım.`,
+        
+        camera: `Karanlık bir odanın duvarına küçük bir delik açtığınızda, dışarıdaki dünyanın görüntüsü karşı duvara ters olarak düşer. Bu deneyi defalarca yaptım. Buradan anladım ki ışık, düz çizgiler halinde ilerler ve delikten geçerken çaprazlaşır, bu yüzden görüntü ters olur. Bugün sizin kameralarınız, fotoğraf makineleriniz, hatta gözünüzün kendisi bu prensiple çalışır.`,
+        
+        kirilma: `Bir çubuğu suya batırdığınızda kırılmış gibi görünür. Neden? Çünkü ışık bir ortamdan diğerine geçerken bükülür. Ben bu bükülme açılarını ölçtüm, tablolar yaptım. Snell yasası olarak bilinen matematiksel ifadeyi tam formüle etmesem de, deneysel verileri ondan altı yüz yıl önce topladım. Işık havadan suya geçerken normale yaklaşır, sudan havaya geçerken normalden uzaklaşır.`,
+        
+        calculus: `Paraboloid denen bir şeklin hacmini hesaplamak istedim. Bunun için onu sonsuz ince yatay dilimlere böldüm, her dilimi küçük bir silindirle yaklaştırdım ve tüm silindirlerin hacimlerini topladım. Dilim sayısı arttıkça toplam, gerçek hacme yaklaşıyordu. Bu işlem için dördüncü kuvvetlerin toplamı formülünü de türetmem gerekti. Newton ve Leibniz'in integral dediği şeyin ilk adımlarını böylece atmış oldum, benden altı yüz yıl sonra.`,
+        
+        yontem: `Bilim, otoriteye veya geleneğe değil, gözleme ve deneye dayanmalıdır. Bir iddiayı kabul etmeden önce onu test etmelisiniz. Hipotez kurun, deney tasarlayın, sonuçları matematiksel olarak doğrulayın. Ben Kitâbu'l-Menâzır'da bu yöntemi uyguladım ve yedi yüzyıl sonra Galileo ile Bacon'ın bilimsel yöntem dediği şeyin temelini attım.`,
+        
+        miras: `Eserim Latince'ye De Aspectibus adıyla çevrildi ve Avrupa'da yüzyıllarca okundu. Roger Bacon beni okudu ve optik üzerine yazdı. Kepler gözün merceğini benim çalışmalarımdan esinlenerek inceledi. Newton, Opticks kitabında benim attığım tohumları geliştirdi. Benim ışığım, yedi yüzyıl sonra bir rönesansı aydınlattı.`
+    };
+
+    // ============================================
+    // SCROLL REVEAL
+    // ============================================
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+    // ============================================
+    // ALTIN PARÇACIKLAR
+    // ============================================
+    (function makeParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 15 + 's';
+            p.style.animationDuration = (10 + Math.random() * 15) + 's';
+            container.appendChild(p);
+        }
+    })();
+
+    // ============================================
+    // KIRILMA SLIDER (Snell yasası)
+    // ============================================
+    const angleSlider = document.getElementById('angle-slider');
+    const angleValue = document.getElementById('angle-value');
+    const incidentRay = document.getElementById('incident-ray');
+    const refractedRay = document.getElementById('refracted-ray');
+    const theta1Label = document.getElementById('theta1-label');
+    const theta2Label = document.getElementById('theta2-label');
+
+    function updateRefraction() {
+        const theta1 = parseFloat(angleSlider.value);
+        const n1 = 1.00, n2 = 1.33;
+        const theta1Rad = theta1 * Math.PI / 180;
+        const sinTheta2 = (n1 * Math.sin(theta1Rad)) / n2;
+        const theta2Rad = Math.asin(Math.min(1, sinTheta2));
+        const theta2 = theta2Rad * 180 / Math.PI;
+
+        // Gelen ışın (yukarıdan aşağıya, sola doğru)
+        const cx = 220, cy = 80, len = 100;
+        const x1 = cx - len * Math.sin(theta1Rad);
+        const y1 = cy - len * Math.cos(theta1Rad);
+        incidentRay.setAttribute('x1', x1);
+        incidentRay.setAttribute('y1', y1);
+
+        // Kırılan ışın (aşağıya doğru, θ2 açısıyla)
+        const len2 = 75;
+        const x2 = cx + len2 * Math.sin(theta2Rad);
+        const y2 = cy + len2 * Math.cos(theta2Rad);
+        refractedRay.setAttribute('x2', x2);
+        refractedRay.setAttribute('y2', y2);
+
+        angleValue.textContent = Math.round(theta1) + '°';
+        theta1Label.textContent = 'θ₁ = ' + Math.round(theta1) + '°';
+        theta2Label.textContent = 'θ₂ = ' + Math.round(theta2) + '°';
+    }
+    angleSlider.addEventListener('input', updateRefraction);
+    updateRefraction();
+
+    // ============================================
+    // RIEMANN SLIDER (Calculus 2)
+    // ============================================
+    const nSlider = document.getElementById('n-slider');
+    const nValue = document.getElementById('n-value');
+    const riemannRects = document.getElementById('riemann-rects');
+    const riemannSumText = document.getElementById('riemann-sum');
+
+    function updateRiemann() {
+        const n = parseInt(nSlider.value);
+        const xStart = 40, xEnd = 380, yBase = 150, yTop = 15;
+        const width = (xEnd - xStart) / n;
+        // f(x) = -4*(x-0.5)^2 + 1  (parabol, normalized 0..1)
+        let sum = 0;
+        let rects = '';
+        for (let i = 0; i < n; i++) {
+            const xNorm = (i + 0.5) / n; // midpoint
+            const fx = Math.max(0, -4 * Math.pow(xNorm - 0.5, 2) + 1);
+            sum += fx * (1 / n);
+            const h = fx * (yBase - yTop);
+            const rx = xStart + i * width;
+            const ry = yBase - h;
+            rects += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${width.toFixed(1)}" height="${h.toFixed(1)}"/>`;
+        }
+        riemannRects.innerHTML = rects;
+        nValue.textContent = n;
+        riemannSumText.textContent = `S${subscript(n)} ≈ ${sum.toFixed(4)}  (gerçek: 0.6667)`;
+    }
+    function subscript(n) {
+        const map = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+        return String(n).split('').map(d => map[d]).join('');
+    }
+    nSlider.addEventListener('input', updateRiemann);
+    updateRiemann();
+
+    // ============================================
+    // AI CHAT TOGGLE (FAB)
+    // ============================================
+    function toggleAI() {
+        const panel = document.getElementById('ai-section');
+        const fab = document.getElementById('ai-fab');
+        const isOpen = panel.classList.contains('open');
+        panel.classList.toggle('open');
+        fab.classList.toggle('open');
+        if (!isOpen) {
+            setTimeout(() => document.getElementById('userInput').focus(), 300);
+        }
+    }
+
+    // ============================================
+    // BİYOGRAFİ PANELİ
+    // ============================================
+    function showBio() {
+        const panel = document.getElementById('bio-panel');
+        const isOpen = panel.classList.contains('open');
+        panel.classList.toggle('open');
+        if (!isOpen) {
+            panel.style.maxHeight = '800px';
+            panel.style.opacity = '1';
+        } else {
+            panel.style.maxHeight = '0';
+            panel.style.opacity = '0';
+        }
+    }
+
+    // ============================================
+    // AÇILIR/KAPANIR BİLGİ PANELLERİ
+    // ============================================
+    function toggleDetail(id, btn) {
+        const panel = document.getElementById(id);
+        const isOpen = panel.classList.contains('open');
+
+        // Tüm açık panelleri kapat
+        document.querySelectorAll('.detail-panel.open').forEach(p => {
+            p.classList.remove('open');
+        });
+        document.querySelectorAll('.expand-btn.active').forEach(b => {
+            b.classList.remove('active');
+        });
+
+        if (!isOpen) {
+            panel.classList.add('open');
+            btn.classList.add('active');
+            btn.textContent = '✦ KAPAT';
+        } else {
+            btn.textContent = '✦ DAHA FAZLA BİLGİ';
+        }
+    }
+
+    // ============================================
+    // MANUEL SORU GÖNDERME (Groq AI)
+    // ============================================
+    function manualSend() {
+        const input = document.getElementById('userInput');
+        const message = input.value.trim();
+        if (message) {
+            sendMessage(message);
+            input.value = '';
+        }
+    }
+
+    async function sendMessage(text) {
+        const output = document.getElementById('response-text');
+        const btn = document.getElementById('sendBtn');
+
+        output.innerHTML = `<span class="typing">İbn-i Heysem kelam eylemek üzere hazırlanıyor</span>`;
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mesaj: text })
+            });
+            const data = await response.json();
+            output.innerHTML = `<span class="speaker">İBN-İ HEYSEM</span>${data.cevap}`;
+            output.scrollTop = 0;
+        } catch (e) {
+            output.innerHTML = `<span class="speaker">HATA</span>Bir hata vuku buldu, tekrar deneyin.`;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+    </script>
+</body>
+</html>
